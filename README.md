@@ -1,16 +1,61 @@
-# React + Vite
+# SmartTask Manager
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Moderne Task-Manager Single-Page-App mit **React + Vite** (Praxisaufgabe).
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Pflichtteil**
 
-## React Compiler
+- Aufgaben anlegen, als erledigt umschalten und löschen
+- Zentraler State in App/Context, Weitergabe per Props
+- Persistenz im `localStorage`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Bonus (Professional Edition)**
 
-## Expanding the ESLint configuration
+- **Routing** mit React Router: Dashboard (`/`), Aufgaben (`/tasks`), 404 (`*`)
+- **Custom Hooks**: `useLocalStorage()` und `useTasks()`
+- **Theme**: Dark-/Light-Mode über die Context API (persistiert)
+- **Formular-Validierung** mit React Hook Form
+- **Dashboard**: Statistiken (Anzahl, offen, erledigt, Quote) mit `useMemo`
+- **Animationen** mit Framer Motion
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+**Challenge (Produktionsreife)**
+
+- Austauschbare Datenschicht über ein Repository-Muster:
+  - `src/services/repository.js` wählt die aktive Implementierung
+  - `localStorageRepository.js` (Standard) und `apiRepository.js` (REST-Stub)
+  - Umschaltbar per Env-Variable `VITE_DATA_SOURCE=api`
+  - Alle Methoden sind Promise-basiert, damit die UI beim Wechsel auf eine echte API unverändert bleibt.
+
+## Projektstruktur
+
+```
+src/
+├─ components/   Header, Footer, TaskForm, TaskList, TaskItem
+├─ context/      ThemeContext, TasksContext
+├─ hooks/        useLocalStorage, useTasks
+├─ pages/        Dashboard, TasksPage, NotFound
+├─ services/     repository, localStorageRepository, apiRepository
+├─ App.jsx       Routing + Layout
+└─ main.jsx      Provider (Router, Theme, Tasks)
+```
+
+## Starten
+
+```bash
+npm install
+npm run dev
+```
+
+Build für Produktion: `npm run build` · Vorschau: `npm run preview`
+
+## Datenquelle wechseln
+
+Standard ist `localStorage`. Für eine echte API eine `.env`-Datei anlegen:
+
+```
+VITE_DATA_SOURCE=api
+VITE_API_URL=https://example.com/api/tasks
+```
+
+Die Antworten auf die theoretischen Fragen stehen in [`ANTWORTEN.md`](./ANTWORTEN.md).
