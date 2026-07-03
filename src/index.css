@@ -365,10 +365,41 @@ body {
 
 /* Footer */
 .footer {
+  position: relative;
   border-top: 1px solid var(--border);
   padding: 1rem;
   text-align: center;
   color: var(--text-muted);
   font-size: 0.85rem;
   background: var(--surface);
+}
+
+.footer p {
+  margin: 0.2rem 0;
+}
+
+.footer__source {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (max-width: 600px) {
+  .footer__source {
+    position: static;
+    justify-content: center;
+    margin-top: 0.4rem;
+  }
+}
+
+.footer__badge {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-weight: 600;
+  color: var(--primary);
 }

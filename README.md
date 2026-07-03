@@ -23,9 +23,9 @@ Moderne Task-Manager Single-Page-App mit **React + Vite** (Praxisaufgabe).
 
 - Austauschbare Datenschicht über ein Repository-Muster:
   - `src/services/repository.js` wählt die aktive Implementierung
-  - `localStorageRepository.js` (Standard) und `apiRepository.js` (REST-Stub)
-  - Umschaltbar per Env-Variable `VITE_DATA_SOURCE=api`
-  - Alle Methoden sind Promise-basiert, damit die UI beim Wechsel auf eine echte API unverändert bleibt.
+  - `localStorageRepository.js` (Standard), `indexedDbRepository.js` (IndexedDB) und `apiRepository.js` (REST-Stub)
+  - Umschaltbar per Env-Variable `VITE_DATA_SOURCE` (`local` | `indexeddb` | `api`)
+  - Alle Methoden sind Promise-basiert, damit die UI beim Wechsel der Datenquelle unverändert bleibt.
 
 ## Projektstruktur
 
@@ -35,7 +35,8 @@ src/
 ├─ context/      ThemeContext, TasksContext
 ├─ hooks/        useLocalStorage, useTasks
 ├─ pages/        Dashboard, TasksPage, NotFound
-├─ services/     repository, localStorageRepository, apiRepository
+├─ data/         seedTasks (Beispieldaten für den ersten Start)
+├─ services/     repository, localStorageRepository, indexedDbRepository, apiRepository
 ├─ App.jsx       Routing + Layout
 └─ main.jsx      Provider (Router, Theme, Tasks)
 ```
@@ -58,7 +59,7 @@ fällt die App automatisch auf `local` (localStorage) zurück.
 **Standard – localStorage** (aktueller Zustand, so sieht die `.env` aus):
 
 ```
-# Datenquelle der App: "local" = localStorage, "api" = REST-API
+# Datenquelle der App: "local" = localStorage, "indexeddb" = IndexedDB, "api" = REST-API
 VITE_DATA_SOURCE=local
 
 # Basis-URL fuer die API (nur relevant, wenn VITE_DATA_SOURCE=api)
@@ -70,6 +71,16 @@ Mit `VITE_DATA_SOURCE=local` verwendet `repository.js` das
 ersten Start mit den Beispieldaten aus `src/data/seedTasks.js` befüllt.
 `VITE_API_URL` wird in diesem Modus nicht benötigt und bleibt daher
 auskommentiert.
+
+**Für IndexedDB** (ebenfalls clientseitig, für größere Datenmengen) auf
+`indexeddb` umstellen:
+
+```
+VITE_DATA_SOURCE=indexeddb
+```
+
+Das `indexedDbRepository` legt beim ersten Start die Datenbank `smarttask-db`
+an und befüllt sie mit denselben Seed-Daten.
 
 **Für eine echte API** stattdessen auf `api` umstellen und die URL setzen:
 
