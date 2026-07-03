@@ -51,11 +51,34 @@ Build für Produktion: `npm run build` · Vorschau: `npm run preview`
 
 ## Datenquelle wechseln
 
-Standard ist `localStorage`. Für eine echte API eine `.env`-Datei anlegen:
+Die aktive Datenquelle wird über die Env-Variable `VITE_DATA_SOURCE` in der
+Datei `.env` (im Projekt-Root `task-manager/`) gesteuert. Fehlt die Variable,
+fällt die App automatisch auf `local` (localStorage) zurück.
+
+**Standard – localStorage** (aktueller Zustand, so sieht die `.env` aus):
+
+```
+# Datenquelle der App: "local" = localStorage, "api" = REST-API
+VITE_DATA_SOURCE=local
+
+# Basis-URL fuer die API (nur relevant, wenn VITE_DATA_SOURCE=api)
+# VITE_API_URL=https://example.com/api/tasks
+```
+
+Mit `VITE_DATA_SOURCE=local` verwendet `repository.js` das
+`localStorageRepository`; die Aufgaben werden im Browser gespeichert und beim
+ersten Start mit den Beispieldaten aus `src/data/seedTasks.js` befüllt.
+`VITE_API_URL` wird in diesem Modus nicht benötigt und bleibt daher
+auskommentiert.
+
+**Für eine echte API** stattdessen auf `api` umstellen und die URL setzen:
 
 ```
 VITE_DATA_SOURCE=api
 VITE_API_URL=https://example.com/api/tasks
 ```
+
+> Hinweis: Änderungen an der `.env` werden erst nach einem Neustart des
+> Dev-Servers (`npm run dev`) wirksam, da Vite die Datei nur beim Start liest.
 
 Die Antworten auf die theoretischen Fragen stehen in [`ANTWORTEN.md`](./ANTWORTEN.md).
