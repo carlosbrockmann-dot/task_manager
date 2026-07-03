@@ -6,20 +6,41 @@
  * werden kann, ohne dass die aufrufenden Hooks/Komponenten angepasst werden
  * muessen. Das ist der Kern der "Challenge: Produktionsreife".
  */
+import { seedTasks } from "../data/seedTasks";
 
 const STORAGE_KEY = "tasks";
 
+function write(tasks) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+/**
+ * Legt die Beispieldaten beim allerersten Start an.
+ *
+ * Ausschlaggebend ist, ob der Schluessel ueberhaupt existiert (getItem === null).
+ * Eine leere Liste "[]" bedeutet, dass der Nutzer alle Aufgaben geloescht hat –
+ * in diesem Fall wird bewusst NICHT erneut geseedet.
+ */
+function ensureSeeded() {
+  if (localStorage.getItem(STORAGE_KEY) !== null) return;
+  const now = Date.now();
+  const initial = seedTasks.map((task, index) => ({
+    id: now + index,
+    title: task.title,
+    done: Boolean(task.done),
+    createdAt: new Date(now + index).toISOString(),
+  }));
+  write(initial);
+}
+
 function read() {
   try {
+    ensureSeeded();
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
-}
-
-function write(tasks) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
 export const localStorageRepository = {
