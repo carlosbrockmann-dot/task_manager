@@ -6,50 +6,48 @@
  * werden kann, ohne dass die aufrufenden Hooks/Komponenten angepasst werden
  * muessen. Das ist der Kern der "Challenge: Produktionsreife".
  */
-import { seedTasks } from "../data/seedTasks";
+import { buildSeedTasks } from "../data/seedTasks";
 
 const STORAGE_KEY = "tasks";
+
+/** Liest den rohen Speicherstand; gibt null zurueck, wenn nie gesetzt. */
+function readRaw() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 function write(tasks) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
 /**
- * Legt die Beispieldaten beim allerersten Start an.
+ * Liefert die gespeicherten Aufgaben und legt beim allerersten Start die
+ * Beispieldaten an.
  *
- * Ausschlaggebend ist, ob der Schluessel ueberhaupt existiert (getItem === null).
- * Eine leere Liste "[]" bedeutet, dass der Nutzer alle Aufgaben geloescht hat –
- * in diesem Fall wird bewusst NICHT erneut geseedet.
+ * Ausschlaggebend ist, ob der Schluessel ueberhaupt existiert (readRaw === null).
+ * Eine leere Liste [] bedeutet, dass der Nutzer alle Aufgaben geloescht hat –
+ * in diesem Fall wird bewusst NICHT erneut geseedet. Das Seeding ist asynchron,
+ * da die Seed-Vorlagen zur Laufzeit geladen werden.
  */
-function ensureSeeded() {
-  if (localStorage.getItem(STORAGE_KEY) !== null) return;
-  const now = Date.now();
-  const initial = seedTasks.map((task, index) => ({
-    id: now + index,
-    title: task.title,
-    done: Boolean(task.done),
-    createdAt: new Date(now + index).toISOString(),
-  }));
-  write(initial);
-}
-
-function read() {
-  try {
-    ensureSeeded();
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+async function readSeeded() {
+  const existing = readRaw();
+  if (existing !== null) return existing;
+  const fresh = await buildSeedTasks();
+  write(fresh);
+  return fresh;
 }
 
 export const localStorageRepository = {
   async getTasks() {
-    return read();
+    return readSeeded();
   },
 
   async addTask(title) {
-    const tasks = read();
+    const tasks = readRaw() ?? [];
     const newTask = {
       id: Date.now(),
       title,
@@ -62,7 +60,7 @@ export const localStorageRepository = {
   },
 
   async updateTask(id, patch) {
-    const tasks = read();
+    const tasks = readRaw() ?? [];
     const next = tasks.map((task) =>
       task.id === id ? { ...task, ...patch } : task
     );
@@ -71,7 +69,13 @@ export const localStorageRepository = {
   },
 
   async deleteTask(id) {
-    const tasks = read();
+    const tasks = readRaw() ?? [];
     write(tasks.filter((task) => task.id !== id));
+  },
+
+  async resetTasks() {
+    const fresh = await buildSeedTasks();
+    write(fresh);
+    return fresh;
   },
 };

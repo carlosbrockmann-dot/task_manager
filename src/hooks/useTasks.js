@@ -51,5 +51,10 @@ export function useTasks() {
     setTasks((prev) => prev.filter((task) => task.id !== id));
   }, []);
 
-  return { tasks, loading, error, addTask, toggleTask, deleteTask };
+  const resetTasks = useCallback(async () => {
+    const fresh = await repository.resetTasks();
+    setTasks(fresh);
+  }, []);
+
+  return { tasks, loading, error, addTask, toggleTask, deleteTask, resetTasks };
 }

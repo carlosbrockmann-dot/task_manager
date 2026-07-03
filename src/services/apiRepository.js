@@ -43,4 +43,12 @@ export const apiRepository = {
   async deleteTask(id) {
     return request(`${BASE_URL}/${id}`, { method: "DELETE" });
   },
+
+  async resetTasks() {
+    // Bewusst ein No-op: Das Zuruecksetzen auf Beispieldaten ist nur fuer die
+    // lokalen Quellen (localStorage/IndexedDB) gedacht. Bei einer echten API
+    // waeren die Daten serverseitig; der Reset-Button ist daher fuer "api"
+    // ausgeblendet. Zur Vertragstreue geben wir den unveraenderten Stand zurueck.
+    return request(BASE_URL);
+  },
 };

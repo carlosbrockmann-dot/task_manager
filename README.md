@@ -35,7 +35,7 @@ src/
 ├─ context/      ThemeContext, TasksContext
 ├─ hooks/        useLocalStorage, useTasks
 ├─ pages/        Dashboard, TasksPage, NotFound
-├─ data/         seedTasks (Beispieldaten für den ersten Start)
+├─ data/         seedTasks (lädt Beispieldaten zur Laufzeit aus /seedTasks.json)
 ├─ services/     repository, localStorageRepository, indexedDbRepository, apiRepository
 ├─ App.jsx       Routing + Layout
 └─ main.jsx      Provider (Router, Theme, Tasks)
@@ -68,9 +68,13 @@ VITE_DATA_SOURCE=local
 
 Mit `VITE_DATA_SOURCE=local` verwendet `repository.js` das
 `localStorageRepository`; die Aufgaben werden im Browser gespeichert und beim
-ersten Start mit den Beispieldaten aus `src/data/seedTasks.js` befüllt.
-`VITE_API_URL` wird in diesem Modus nicht benötigt und bleibt daher
-auskommentiert.
+ersten Start mit den Beispieldaten befüllt. `VITE_API_URL` wird in diesem
+Modus nicht benötigt und bleibt daher auskommentiert.
+
+Die Seed-Vorlagen liegen in `public/seedTasks.json`. Vite kopiert die Datei
+beim Build unverändert nach `dist/seedTasks.json`; die App lädt sie zur
+Laufzeit per `fetch` (`/seedTasks.json`). Dadurch lassen sich die Beispieldaten
+auch in der gebauten App anpassen, ohne neu zu bauen.
 
 **Für IndexedDB** (ebenfalls clientseitig, für größere Datenmengen) auf
 `indexeddb` umstellen:

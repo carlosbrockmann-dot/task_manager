@@ -1,0 +1,7 @@
+[
+  { "title": "Willkommen beim SmartTask Manager 👋", "done": true },
+  { "title": "Neue Aufgabe über das Formular anlegen", "done": false },
+  { "title": "Aufgabe per Checkbox als erledigt markieren", "done": false },
+  { "title": "Dashboard mit Statistiken ansehen", "done": false },
+  { "title": "Dark-/Light-Mode oben rechts umschalten", "done": false }
+]
