@@ -20,6 +20,9 @@ export default function Header() {
         <NavLink to="/tasks" className="nav-link">
           Aufgaben
         </NavLink>
+        <NavLink to="/help" className="nav-link">
+          Hilfe
+        </NavLink>
       </nav>
 
       <button

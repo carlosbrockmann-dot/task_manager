@@ -356,6 +356,67 @@ body {
   font-size: 0.85rem;
 }
 
+/* Help page */
+.help__section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.help__section h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+
+.help__section p {
+  margin: 0 0 0.75rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.help__section p:last-child {
+  margin-bottom: 0;
+}
+
+.help__list {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.help__list li {
+  margin-bottom: 0.4rem;
+}
+
+.help__list li:last-child {
+  margin-bottom: 0;
+}
+
+.help__code {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0 0 0.75rem;
+  color: var(--text);
+}
+
+.help code {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.88em;
+}
+
 /* 404 */
 .notfound__code {
   font-size: 4rem;
