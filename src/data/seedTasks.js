@@ -7,8 +7,9 @@
  * laedt (statt sie ins JS-Bundle einzubetten). Dadurch lassen sich die
  * Seed-Daten ohne erneuten Build austauschen.
  *
- * Schlaegt das Laden fehl, liefert die App eine leere Liste – sie bleibt
- * voll funktionsfaehig, nur ohne vorgefuellte Beispieldaten.
+ * Ist die Datei leer oder nicht vorhanden (404), erfolgt kein Hinweis.
+ * Enthaelt sie Daten und tritt ein Lesefehler auf, wird in der Konsole
+ * gewarnt – die App startet trotzdem mit einer leeren Liste.
  */
 
 // respektiert einen evtl. konfigurierten Base-Pfad (import.meta.env.BASE_URL)
@@ -16,15 +17,26 @@ const SEED_URL = `${import.meta.env.BASE_URL}seedTasks.json`;
 
 let cache;
 
+function isValidTask(task) {
+  return task && typeof task.title === "string" && task.title.trim();
+}
+
 /**
  * Laedt die Seed-Vorlagen einmalig und merkt sie sich fuer weitere Aufrufe.
- * Bei Fehlern (Netzwerk, 404, ungueltiges JSON) wird [] zurueckgegeben.
+ * Leere oder fehlende Datei: still []. Fehler bei nicht-leerer Datei: warn.
  */
 async function loadSeedTemplates() {
   if (cache) return cache;
 
   try {
     const res = await fetch(SEED_URL);
+
+    // Datei nicht vorhanden – still ohne Warnung
+    if (res.status === 404) {
+      cache = [];
+      return cache;
+    }
+
     if (!res.ok) {
       console.warn(
         `[seedTasks] Datei nicht geladen (${res.status} ${res.statusText}) – App startet ohne Beispieldaten.`
@@ -33,7 +45,26 @@ async function loadSeedTemplates() {
       return cache;
     }
 
-    const data = await res.json();
+    const text = (await res.text()).trim();
+
+    // Leere Datei oder explizit leeres Array – still ohne Warnung
+    if (!text || text === "[]") {
+      cache = [];
+      return cache;
+    }
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (err) {
+      console.warn(
+        "[seedTasks] Fehler beim Einlesen (ungueltiges JSON) – App startet ohne Beispieldaten:",
+        err
+      );
+      cache = [];
+      return cache;
+    }
+
     if (!Array.isArray(data)) {
       console.warn(
         "[seedTasks] Ungueltiges Format (kein Array) – App startet ohne Beispieldaten."
@@ -42,9 +73,20 @@ async function loadSeedTemplates() {
       return cache;
     }
 
-    cache = data.filter(
-      (task) => task && typeof task.title === "string" && task.title.trim()
-    );
+    if (data.length === 0) {
+      cache = [];
+      return cache;
+    }
+
+    cache = data.filter(isValidTask);
+
+    // Datei hatte Eintraege, aber keiner war gueltig
+    if (cache.length === 0) {
+      console.warn(
+        "[seedTasks] Keine gueltigen Eintraege in seedTasks.json – App startet ohne Beispieldaten."
+      );
+    }
+
     return cache;
   } catch (err) {
     console.warn(
