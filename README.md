@@ -9,10 +9,11 @@ Moderne Task-Manager Single-Page-App mit **React + Vite** (Praxisaufgabe).
 - Aufgaben anlegen, als erledigt umschalten und löschen
 - Zentraler State in App/Context, Weitergabe per Props
 - Persistenz im `localStorage`
+- Beispieldaten beim ersten Start aus `public/seedTasks.json` (siehe unten)
 
 **Bonus (Professional Edition)**
 
-- **Routing** mit React Router: Dashboard (`/`), Aufgaben (`/tasks`), 404 (`*`)
+- **Routing** mit React Router: Dashboard (`/`), Aufgaben (`/tasks`), Hilfe (`/help`), 404 (`*`)
 - **Custom Hooks**: `useLocalStorage()` und `useTasks()`
 - **Theme**: Dark-/Light-Mode über die Context API (persistiert)
 - **Formular-Validierung** mit React Hook Form
@@ -30,15 +31,20 @@ Moderne Task-Manager Single-Page-App mit **React + Vite** (Praxisaufgabe).
 ## Projektstruktur
 
 ```
-src/
-├─ components/   Header, Footer, TaskForm, TaskList, TaskItem
-├─ context/      ThemeContext, TasksContext
-├─ hooks/        useLocalStorage, useTasks
-├─ pages/        Dashboard, TasksPage, NotFound
-├─ data/         seedTasks (lädt Beispieldaten zur Laufzeit aus /seedTasks.json)
-├─ services/     repository, localStorageRepository, indexedDbRepository, apiRepository
-├─ App.jsx       Routing + Layout
-└─ main.jsx      Provider (Router, Theme, Tasks)
+task-manager/
+├─ public/
+│   └─ seedTasks.json     Beispieldaten (wird nach dist/ kopiert)
+├─ .env                   Datenquelle (VITE_DATA_SOURCE)
+├─ src/
+│   ├─ components/        Header, Footer, TaskForm, TaskList, TaskItem, ConfirmDialog
+│   ├─ context/           ThemeContext, TasksContext
+│   ├─ hooks/             useLocalStorage, useTasks
+│   ├─ pages/             Dashboard, TasksPage, HelpPage, NotFound
+│   ├─ data/              seedTasks.js (lädt /seedTasks.json zur Laufzeit)
+│   ├─ services/          repository, localStorageRepository, indexedDbRepository, apiRepository
+│   ├─ App.jsx            Routing + Layout
+│   └─ main.jsx           Provider (Router, Theme, Tasks)
+└─ dist/                  Build-Ausgabe (enthält seedTasks.json)
 ```
 
 ## Starten
@@ -49,6 +55,44 @@ npm run dev
 ```
 
 Build für Produktion: `npm run build` · Vorschau: `npm run preview`
+
+## seedTasks.json – Beispieldaten
+
+Die Datei `public/seedTasks.json` enthält die Vorlagen für Beispiel-Aufgaben.
+Sie wird beim **ersten Start** (localStorage/IndexedDB) automatisch eingefügt
+und kann über **„Zurücksetzen"** in der Fußzeile erneut geladen werden.
+
+| Ort | Pfad |
+|---|---|
+| Entwicklung | `public/seedTasks.json` |
+| Nach dem Build | `dist/seedTasks.json` (URL: `/seedTasks.json`) |
+
+Vite kopiert Dateien aus `public/` unverändert ins Auslieferungsverzeichnis.
+Die App lädt die Vorlagen zur **Laufzeit** per `fetch` – sie sind nicht im
+JavaScript-Bundle eingebettet. Anpassungen in `dist/seedTasks.json` sind
+damit auch ohne erneuten Build möglich.
+
+**Format:**
+
+```json
+[
+  { "title": "Meine erste Aufgabe", "done": false },
+  { "title": "Bereits erledigt", "done": true }
+]
+```
+
+- `title` – Text der Aufgabe (Pflichtfeld)
+- `done` – `true`/`false`, ob die Aufgabe bereits erledigt ist
+
+Beim Einlesen werden automatisch eindeutige IDs und Zeitstempel ergänzt
+(siehe `src/data/seedTasks.js`).
+
+**Fehlerverhalten:**
+
+- Datei **nicht vorhanden** (404) oder **leer** (`[]`) → App startet still mit
+  leerer Aufgabenliste, keine Meldung
+- Datei **enthält Daten**, Lesen schlägt fehl (ungültiges JSON, falsches
+  Format) → Hinweis in der Browser-Konsole, App bleibt nutzbar
 
 ## Datenquelle wechseln
 
@@ -71,10 +115,7 @@ Mit `VITE_DATA_SOURCE=local` verwendet `repository.js` das
 ersten Start mit den Beispieldaten befüllt. `VITE_API_URL` wird in diesem
 Modus nicht benötigt und bleibt daher auskommentiert.
 
-Die Seed-Vorlagen liegen in `public/seedTasks.json`. Vite kopiert die Datei
-beim Build unverändert nach `dist/seedTasks.json`; die App lädt sie zur
-Laufzeit per `fetch` (`/seedTasks.json`). Dadurch lassen sich die Beispieldaten
-auch in der gebauten App anpassen, ohne neu zu bauen.
+Details zu `seedTasks.json` siehe Abschnitt oben.
 
 **Für IndexedDB** (ebenfalls clientseitig, für größere Datenmengen) auf
 `indexeddb` umstellen:
